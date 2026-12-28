@@ -1,0 +1,45 @@
+name: Publish Ready macOS Build to GitHub Releases
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-existing-release.yml'
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Verified macOS Artifact from Run 52319530113
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh run download 52319530113 \
+            -R "${{ github.repository }}" \
+            -n RockFIX-macOS-Universal \
+            -D dist
+          ls -lh dist
+
+      - name: Create or Update Public GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload v1.0.0 \
+              dist/RockFIX_macOS_Universal.dmg \
+              dist/RockFIX_macOS_Universal.zip \
+              -R "${{ github.repository }}" \
+              --clobber
+          else
+            gh release create v1.0.0 \
+              dist/RockFIX_macOS_Universal.dmg \
+              dist/RockFIX_macOS_Universal.zip \
+              -R "${{ github.repository }}" \
+              --title "RockFIX macOS Universal (v1.0.0)" \
+              --notes "Universal Binary (Apple Silicon arm64 + Intel x86_64) for macOS 10.15+. Includes VST3, AU (.component), Standalone (.app), and Install_RockFIX_macOS.command for DrumFIX, GuitarFIX, VocalFIX, OthersFIX, and MasterFIX."
+          fi
