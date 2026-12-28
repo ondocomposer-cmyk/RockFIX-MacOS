@@ -1,0 +1,34 @@
+name: Build RockFIX for macOS (Universal VST3 + AU + Standalone)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache JUCE 8.0.4
+        uses: actions/cache@v4
+        id: cache-juce
+        with:
+          path: .juce_cache
+          key: juce-8.0.4-macos
+
+      - name: Build Universal Binaries (arm64 + x86_64) & Package DMG/ZIP
+        run: |
+          chmod +x build_macos.sh
+          bash build_macos.sh
+
+      - name: Upload RockFIX macOS Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: RockFIX-macOS-Universal
+          path: |
+            Releases_macOS/RockFIX_macOS_Universal.dmg
+            Releases_macOS/RockFIX_macOS_Universal.zip
+          if-no-files-found: error

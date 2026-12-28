@@ -1,0 +1,35 @@
+# Build outputs & caches
+build/
+build_macos/
+*/build/
+*/build_macos/
+.juce_cache/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.ninja
+.ninja_deps
+.ninja_log
+
+# Heavy media, demos, installers and binaries (not needed for macOS CI build)
+Demo/
+PromoVideo/
+Manual_Screenshots/
+Releases/
+Releases_macOS/
+RockFIX_Installer/
+*.exe
+*.zip
+*.dmg
+*.vst3/
+*.component/
+*.app/
+*.wav
+*.mp3
+*.mp4
+*.sfk
+*.veg
+*.veg.bak
+*.odt
+*.psd
+.DS_Store
